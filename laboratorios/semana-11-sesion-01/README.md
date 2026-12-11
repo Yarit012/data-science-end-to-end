@@ -30,17 +30,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tres cosas hay que versionar en un proyecto de machine learning, y con qué herramienta versiona el autor cada una?**
 
-_(tu respuesta)_
+Código, datos y modelo. Git conserva cambios de código; un mecanismo de versionado de datos como DVC registra archivos y huellas; MLflow registra corridas y artefactos.
 
 **¿Por qué no alcanza con Git para versionar los datos?**
 
-_(tu respuesta)_
+Git no está optimizado para datasets grandes y binarios: las copias aumentan el historial y no resulta práctico reconstruir o comparar versiones. Se guardan metadatos y referencias a almacenamiento de datos.
 
 ## Pregunta de apertura
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+Compararía el hash de los datos, el código, los hiperparámetros, la semilla y las filas exactas de la partición de prueba.
 
 ## Ejercicio 1: registrar cada corrida con MLflow
 
@@ -48,33 +48,33 @@ Notebook: [`starter/ejercicio1_registrar_corridas.ipynb`](./starter/ejercicio1_r
 
 **Respuesta 1 (antes de los TODO):** sin resolver, el notebook entrena los tres modelos e imprime sus errores. ¿Cuál de los dos gradient boosting tiene razón? ¿Qué parte de la salida te permite saberlo, y qué parte no?
 
-_(tu respuesta)_
+Los dos errores pueden ser correctos para pruebas distintas. La métrica impresa da la cifra, pero la semilla y la huella permiten identificar si la comparación fue equivalente.
 
 **Respuesta 2 (TODO 2 y 3):** de todo lo que se puede registrar de una corrida, ¿qué crees que explica la diferencia entre los dos gradient boosting? ¿Qué parámetro esperas ver distinto en la tabla del paso 5?
 
-_(tu respuesta)_
+`semilla_division`: la primera corrida usó 42 y la del compañero 7. El CSV y el estimador eran los mismos.
 
 **Respuesta 3 (TODO 4):** el registro ya tiene los parámetros y las métricas. ¿Para qué guardar además el modelo entrenado?
 
-_(tu respuesta)_
+Para volver a puntuar y verificar el resultado con exactamente el pipeline aprendido, sin depender de repetir el entrenamiento.
 
 **Lo que mostró la tabla del paso 5:**
 
-_(anota el error en prueba, la semilla de la división y la huella de los datos de cada corrida)_
+Huella cc636c7813cf en las tres corridas. Bosque/42: 1.3016; boosting/42: 1.2754; boosting/7: 1.1867.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Actividad presencial: no hay un voto registrado en esta revisión.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Compararía experimentos con la misma partición antes de atribuir la mejora al algoritmo.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad presencial: no se registró una discusión en pareja.
 
 ## Ejercicio 2: comparar con evidencia y elegir
 
@@ -82,19 +82,19 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_comparar_y_elegir.ipynb`](./sta
 
 **Respuesta 1:** ¿qué modelo quedó primero en el registro, y por cuánto le gana al segundo?
 
-_(tu respuesta)_
+Red neuronal: 1.1695; segundo, boosting: 1.2754. Diferencia aproximada de USD 0.106 de MAE.
 
 **Respuesta 2:** el paso 5 carga el modelo ganador desde el registro y vuelve a calcular su error. ¿Qué te garantiza que coincida con el número registrado? ¿Qué no te garantiza sobre ese modelo?
 
-_(tu respuesta)_
+Comprueba que el artefacto registrado reproduce el número en esa prueba. No garantiza que generalice a otro período, a nuevas zonas ni a datos con deriva.
 
 **Respuesta 3:** si mañana alguien cambia una fila de `viajes_features.csv` y vuelve a entrenar, ¿cómo lo notarías mirando solo el registro?
 
-_(tu respuesta)_
+Por una huella MD5 distinta en los metadatos, incluso si el nombre del archivo y el número de filas no cambian.
 
 **Si terminas antes:** abre la interfaz de MLflow (pestaña **Ports**, puerto 5050), entra al experimento `tarifa-taxis-comparacion`, selecciona las cinco corridas y compáralas lado a lado con **Compare**. Además del error, ¿qué te dice el registro de la red neuronal que no te diría una tabla escrita a mano?
 
-_(tu respuesta)_
+Permite ver el pipeline serializado, parámetros como el ancho y semilla, origen de datos, huella, tiempos y etiqueta de candidato.
 
 ## Ejercicio 3: el registro de tu proyecto
 
@@ -119,11 +119,11 @@ La tabla de corridas de tu experimento, exportada con `mlflow.search_runs(...).t
 
 **¿Qué modelo elegiste como final? Escribe su `run_id` y los números del registro que sostienen la decisión.**
 
-_(tu respuesta)_
+LightGBM cuantil 0.75; run `031e0b1938774f88b71fcd24d6ea6540`: costo 3:1 de 2.509 en CV y 2.450 en test. [Corridas](https://github.com/Dmt-155lbs/PSet3-Ecobici-MLflow/blob/308f4d06aa38f3879d8053f9263743a0086314ce/docs/corridas.csv).
 
 **Si otra persona clona tu repositorio, ¿qué necesita para obtener exactamente el mismo número? ¿Qué de eso quedó registrado en MLflow y qué no?**
 
-_(tu respuesta)_
+Se necesita la misma OBT, corte, muestra, semilla, commit y dependencias, o acceso al artefacto guardado y a la prueba. MLflow guarda huella, parámetros, métricas y modelo; no da por sí mismo acceso a Snowflake.
 
 ## Antes de la próxima sesión
 
@@ -131,4 +131,4 @@ _(tu respuesta)_
 
 Hoy elegiste el modelo con menor error sobre los 595 viajes de prueba. ¿Cuánto cambiaría ese error si la división hubiera sido otra? ¿Lo viste en algún lado del registro?
 
-_(tu respuesta)_
+El boosting cambió de 1.2754 a 1.1867 solo al cambiar la semilla. Usaría validación cruzada o temporal para medir mejor esa variación.

@@ -1,31 +1,17 @@
-# [Nombre de tu proyecto]
+# Ecobici CDMX — entregables del proyecto
 
-> Este es el README de tu proyecto: reemplaza cada sección entre corchetes a medida que avanzas. Escríbelo para alguien que clona tu fork sin haber estado en clase y necesita entender qué hace el proyecto y correrlo, no como una nota para ti.
+El código y los resultados del equipo se mantienen en el [repositorio final de Ecobici](https://github.com/Dmt-155lbs/proyecto_final/tree/0e9c9362f5b6196426b3b263c4a44153dac10358). Los enlaces apuntan a la revisión evaluada; este fork conserva los ejercicios individuales de taxis y fraude por separado.
 
-[Un párrafo: qué problema de negocio resuelve, para quién, y qué predice el modelo. Sale de tu propuesta del PSet 1, que está completa en `docs/`.]
-
-**Métrica de éxito:** [la métrica de negocio y el umbral de decisión del PSet 1]
-
-## Datos
-
-| Fuente | Qué contiene | Cómo se obtiene | Dónde queda |
-|---|---|---|---|
-| [nombre de la fuente] | [qué filas y columnas trae, desde qué fecha] | [la URL, la API o el procedimiento exacto] | `data/raw/[archivo]` |
-
-Los datos no están en el repositorio. Para regenerarlos desde cero: [los comandos, en orden]. Se completa con el PSet 1.
-
-## Cómo correr el pipeline de datos
-
-[Los comandos, en orden y desde qué carpeta, para ir de la fuente al warehouse: levantar la infraestructura, construir la imagen, subir el flow a Kestra, limpiar, cargar y correr dbt. Cada paso dice qué archivo deja y dónde. Se completa con el PSet 2.]
-
-## Cómo entrenar y evaluar el modelo
-
-[Qué notebook corre cada etapa del modelado, en qué orden, y qué necesita levantado (MLflow). Se completa con el PSet 3.]
-
-## Modelo final
-
-[El modelo elegido, su `run_id` en MLflow y la métrica que lo sostiene. El razonamiento completo está en `docs/decision_modelo.md`. Se completa con el PSet 3.]
+| Semana | Entregables del equipo |
+|---|---|
+| 8 | [Exploración, distribución y atípicos](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/notebooks/01_eda.ipynb). |
+| 9 | [Features y disponibilidad temporal](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/notebooks/02_features.ipynb), [pipeline de preparación](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/src/pipeline.py) y [partición cronológica](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/src/datos.py). |
+| 10 | [Líneas base y candidatos](https://github.com/Dmt-155lbs/PSet3-Ecobici-MLflow/blob/308f4d06aa38f3879d8053f9263743a0086314ce/notebooks/03_baseline_candidatos.ipynb) y [regularización, tuning y comparación con LLM](https://github.com/Dmt-155lbs/PSet3-Ecobici-MLflow/blob/308f4d06aa38f3879d8053f9263743a0086314ce/docs/memo.md). |
+| 11 | [Registro y métricas de selección](https://github.com/Dmt-155lbs/PSet3-Ecobici-MLflow/blob/308f4d06aa38f3879d8053f9263743a0086314ce/docs/corridas.csv), [evaluación temporal y selección](https://github.com/Dmt-155lbs/PSet3-Ecobici-MLflow/blob/308f4d06aa38f3879d8053f9263743a0086314ce/notebooks/05_seleccion.ipynb). |
+| 12 | [Despliegue y latencia](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/despliegue.md), [API en Docker](https://github.com/Dmt-155lbs/proyecto_final/tree/0e9c9362f5b6196426b3b263c4a44153dac10358/api), [pruebas](https://github.com/Dmt-155lbs/proyecto_final/tree/0e9c9362f5b6196426b3b263c4a44153dac10358/tests) y [CI exitosa](https://github.com/Dmt-155lbs/proyecto_final/actions/runs/48846290645). |
+| 13 | [Registro, promoción y rollback](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/despliegue.md), [métricas, trazabilidad y alertas](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/PSet4_memo.md#7-simulación-monitoreo-y-alertas). |
+| 14 | [Monitor de deriva](https://github.com/Dmt-155lbs/proyecto_final/tree/0e9c9362f5b6196426b3b263c4a44153dac10358/monitoreo), [informe técnico](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/resultados_tecnico.pdf) y [ejecutivo](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/resultados_ejecutivo.pdf). |
 
 ## Cómo correr el servicio
 
-[Cómo se construye y se levanta el contenedor de `servicio/`, qué versión del modelo carga desde el registro, y un ejemplo de petición con su respuesta. Se completa con el PSet 4.]
+Sigue la [configuración del proyecto](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/README.md#4-levantar-la-infraestructura) desde el repositorio del equipo. El flujo restaura el registro de MLflow y la imagen de FastAPI carga el alias `champion`. Luego puedes consultar `GET /salud`, `GET /modelo` o enviar la [petición de ejemplo](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/api/ejemplo_peticion.json) a `POST /predecir`. Los datos operativos siguen en Snowflake; no se copian al fork.

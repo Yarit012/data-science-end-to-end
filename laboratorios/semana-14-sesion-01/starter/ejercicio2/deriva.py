@@ -20,7 +20,9 @@ def proporciones_numericas(valores, cortes):
     # TODO 1: quita los None, cuenta con np.histogram usando como bins
     # [-np.inf] + cortes + [np.inf], y divide por el total. Si no queda
     # ningun valor, devuelve un arreglo de ceros del largo correcto.
-    return np.zeros(len(cortes) + 1)
+    presentes = [valor for valor in valores if valor is not None and np.isfinite(valor)]
+    conteos, _ = np.histogram(presentes, bins=[-np.inf, *cortes, np.inf])
+    return conteos / len(presentes) if presentes else np.zeros(len(cortes) + 1)
 
 
 def proporciones_categoricas(valores, categorias):
@@ -29,14 +31,18 @@ def proporciones_categoricas(valores, categorias):
     casilla, pero si en el total."""
     # TODO 2: cuenta cuantos valores hay de cada categoria y divide por la
     # cantidad total de valores.
-    return np.zeros(len(categorias))
+    if not valores:
+        return np.zeros(len(categorias))
+    return np.array([valores.count(categoria) for categoria in categorias]) / len(valores)
 
 
 def psi(referencia, actual):
     """El PSI entre dos listas de proporciones, con MINIMO en las casillas
     vacias, como en el notebook."""
     # TODO 3: la misma funcion del notebook.
-    return 0.0
+    ref = np.clip(referencia, MINIMO, None)
+    obs = np.clip(actual, MINIMO, None)
+    return float(np.sum((obs - ref) * np.log(obs / ref)))
 
 
 class MonitorDeDeriva:
@@ -52,6 +58,10 @@ class MonitorDeDeriva:
         deja solo los ultimos `ventana`."""
         # Agrega la distancia (aunque sea None) y la zona del viaje, y si
         # alguna lista pasa de `ventana` elementos, quita los mas viejos.
+        self.distancias.append(viaje.get("distancia_km"))
+        self.zonas.append(viaje["zona_origen"])
+        del self.distancias[:-self.ventana]
+        del self.zonas[:-self.ventana]
 
     def estado(self):
         """Un diccionario con "viajes_en_ventana", "psi" (un diccionario con
@@ -62,4 +72,18 @@ class MonitorDeDeriva:
         # Calcula los dos PSI contra self.referencia (sus "proporciones",
         # con los "cortes" o las "categorias" de cada feature) y arma el
         # diccionario.
-        return {"viajes_en_ventana": len(self.zonas), "psi": {}, "alerta": False}
+        cantidad = len(self.zonas)
+        if cantidad == 0:
+            return {"viajes_en_ventana": 0, "psi": {}, "alerta": False}
+
+        ref_distancia = self.referencia["distancia_km"]
+        ref_zona = self.referencia["zona_origen"]
+        valores = {
+            "distancia_km": psi(ref_distancia["proporciones"], proporciones_numericas(self.distancias, ref_distancia["cortes"])),
+            "zona_origen": psi(ref_zona["proporciones"], proporciones_categoricas(self.zonas, ref_zona["categorias"])),
+        }
+        return {
+            "viajes_en_ventana": cantidad,
+            "psi": {nombre: round(valor, 4) for nombre, valor in valores.items()},
+            "alerta": cantidad == self.ventana and any(valor > self.umbral for valor in valores.values()),
+        }

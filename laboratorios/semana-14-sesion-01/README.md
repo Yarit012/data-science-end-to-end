@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la deriva de datos y qué es la deriva conceptual? Da un ejemplo de cada una.**
 
-_(tu respuesta)_
+Deriva de datos: cambia P(X), por ejemplo más viajes al aeropuerto. Deriva conceptual: cambia P(y|X), por ejemplo sube la tarifa de taxímetro para el mismo viaje.
 
 **¿Por qué el artículo dice que hay que monitorear las dos, y no solo el desempeño del modelo?**
 
-_(tu respuesta)_
+Los cambios de entradas ayudan a investigar antes de tener etiquetas; el error con etiquetas confirma si el modelo se dañó. Se puede observar uno sin el otro.
 
 ## Pregunta de apertura
 
 Desde el 16 de noviembre, el modelo de la tarifa se equivoca casi cuatro veces más que en prueba. Los viajes que recibe son del mismo tipo que los de octubre: las mismas zonas, las mismas distancias, las mismas horas. ¿Qué cambió, entonces? ¿Lo hubieras detectado mirando solo los viajes que llegan?
 
-_(tu respuesta)_
+Subió el cobro para viajes comparables. Es un cambio de la relación entrada–tarifa que un monitor de entradas puede dejar pasar.
 
 ## Ejercicio 1: ¿deriva de datos o deriva conceptual?
 
@@ -36,19 +36,19 @@ Corre todas las celdas antes de tocar nada (**Run All**).
 
 **Respuesta 1 (TODO 1 y 2):** antes de medir las semanas normales, ¿qué PSI esperas para una semana en la que nada cambió? Después de medirlas: ¿cuál fue el máximo en 200 semanas?
 
-_(tu respuesta)_
+No exactamente cero, porque cada semana tiene variación por muestreo. En 200 semanas normales, PSI máximo 0.1214 en distancia y 0.1091 en zona.
 
 **Respuesta 2 (TODO 3 y 4):** antes de correr, ¿qué esperas que pase con el PSI y con el MAE en la semana de feriado? ¿Y en la semana del aumento?
 
-_(tu respuesta)_
+Esperaba PSI alto en feriado y MAE alto en aumento. En los ejemplos: feriado x4, PSI 0.1887/0.1964 y MAE 0.9694; aumento, PSI 0.0767/0.0615 y MAE 4.1638.
 
 **Respuesta 3 (Paso 4):** en la semana de feriado con peso 8, el PSI es más de diez veces el de una semana normal. ¿Empeoró el modelo? ¿Por qué?
 
-_(tu respuesta)_
+No. El MAE promedio bajó de 1.1919 (peso 1) a 0.9440 (peso 8); aumentaron los viajes con tarifa fija, más fáciles de estimar.
 
 **Respuesta 4 (Paso 5):** ¿qué umbral de PSI elegirías para la alerta, y con qué dos números de la tabla lo justificas?
 
-_(tu respuesta)_
+Elegiría 0.15: 0 de 200 falsas alarmas normales y 97.5% de detección con feriado x4 en la simulación.
 
 **Lo que mostró la simulación:**
 
@@ -62,15 +62,15 @@ _(tu respuesta)_
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Actividad presencial: no hay un voto registrado en esta revisión.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+PSI alto da una pista sobre las entradas; no es evidencia suficiente para reentrenar.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad presencial: no se registró una discusión en pareja.
 
 ## Ejercicio 2: la alerta, en el servicio
 
@@ -85,19 +85,19 @@ python simular_semanas.py
 
 **Respuesta 1:** ¿qué dijo `/deriva` después de cada semana? ¿Alguna alerta te sorprendió, o te faltó?
 
-_(tu respuesta)_
+Normal: PSI 0.0534/0.0546, sin alerta. Feriado: 0.2580/0.2211, alerta. Aumento: 0.0578/0.0477, sin alerta.
 
 **Respuesta 2:** la alerta del monitor no dijo nada en la semana del aumento, que es la que más empeora el modelo. ¿Qué alerta de la sesión pasada sí la habría visto, y por qué tarda más?
 
-_(tu respuesta)_
+La alerta por MAE sobre cobros, porque el importe real se conoce después. El cambio de precio no aparece en las features.
 
 **Respuesta 3:** escribe la regla que usaría el equipo para decidir, con las dos alertas (la de deriva de este ejercicio y la del MAE de la sesión pasada), si lo que pasa es deriva de datos, deriva conceptual o nada. ¿Qué haría en cada caso?
 
-_(tu respuesta)_
+PSI alto y MAE estable: revisar mezcla/fuente. MAE alto y PSI bajo: investigar cambios de reglas, etiquetas o relaciones no vigiladas. Ambos altos: segmentar y revisar antes de ajustar. Ambos bajos: mantener y seguir vigilando.
 
 **Si terminas antes:** el monitor mira solo dos features. Inventa una semana con deriva de datos que este monitor no vería. ¿Empeoraría el modelo?
 
-_(tu respuesta)_
+Podrían cambiar las horas de solicitud sin variar la distancia ni la zona de origen. El MAE podría cambiar si las franjas nuevas son más difíciles o si la relación con tráfico cambió.
 
 ## Ejercicio 3: la deriva de tu proyecto
 
@@ -121,11 +121,11 @@ Agrega la sección **Deriva**: la tabla de la simulación, el umbral elegido y p
 
 **En tu proyecto, ¿qué deriva de datos es la más probable, y empeoraría tu modelo? ¿Y qué deriva conceptual?**
 
-_(tu respuesta)_
+En Ecobici, un evento cambia los conteos y rezagos de ciertas estaciones. Una nueva regla de operación o un cambio de hábitos puede alterar las salidas futuras para el mismo historial; hay que medir el costo antes de concluir.
 
 **Si tu alerta de deriva se enciende y tu métrica de desempeño no cambia, ¿qué haces?**
 
-_(tu respuesta)_
+Revisar calidad y calendario, segmentar y comprobar con etiquetas. En el PSet se alerta con PSI > 0.25, pero se reentrena por deterioro sostenido del costo (más de 2.898 por dos lotes).
 
 ## Antes de la próxima sesión
 
@@ -133,4 +133,4 @@ _(tu respuesta)_
 
 En las últimas cuatro sesiones construiste un servicio, un registro, métricas y alertas, con PSI, MAE, p95 y recall. ¿Qué cambia entre explicarle tu proyecto a otro científico de datos y a quien paga la factura? Escribe la primera oración que le dirías a cada uno.
 
-_(tu respuesta)_
+Equipo de datos: «El costo 3:1 mejoró frente al perfil estacional, con excepciones en recall@10». Operaciones: «La simulación anticipó más salidas de bicicletas, pero no mejoró el ranking de las diez estaciones prioritarias».
