@@ -16,19 +16,19 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué hay que saber de la audiencia antes de preparar la presentación? ¿Qué recomienda hacer con la jerga técnica?**
 
-_(tu respuesta)_
+Identificar quién escucha, qué decisión debe tomar y cuánto detalle necesita. Traducir jerga a ejemplos, unidades y consecuencias del negocio.
 
 **¿Qué lugar le da el artículo a las limitaciones y a la incertidumbre de los resultados?**
 
-_(tu respuesta)_
+Explicarlas de forma que modifiquen la interpretación y la decisión. Distinguir evidencia de supuestos y evitar prometer efectos no medidos.
 
 ## Pregunta de apertura
 
 ¿Qué cambia entre explicarle tu proyecto a otro científico de datos y a quien paga la factura? Escribe la primera oración que le dirías a cada uno.
 
-_(la primera oración para un científico de datos)_
+«Evaluamos el costo 3:1 y el recall@10 de Ecobici en diez lotes temporales de noviembre».
 
-_(la primera oración para quien paga)_
+«Con el mismo límite de camiones, el modelo anticipa más salidas, pero todavía no elige mejor qué estaciones atender primero».
 
 ## Ejercicio 1: noviembre, para dos audiencias
 
@@ -40,39 +40,41 @@ python graficos_tarifa.py
 
 **Respuesta 1 (TODO 1):** el MAE pasó de 1.18 a 4.29. Antes de calcularlo: ¿qué número de la tabla le dirías a la gerente de operaciones, que nunca oyó hablar del MAE?
 
-_(tu respuesta)_
+El porcentaje que pagó más del 20% extra: subió de 2.7% la semana del 2-nov a 47.1% la del 16-nov; es una consecuencia que puede interpretar directamente.
 
 **Respuesta 2 (TODO 2 y 3):** los dos gráficos usan los mismos viajes. Haz una lista de todo lo que cambia entre uno y otro: la métrica, el título, la cantidad de series, los colores.
 
-_(tu respuesta)_
+El técnico muestra MAE en USD, dos series (taxímetro y fija) y la referencia de prueba. El ejecutivo muestra un porcentaje, una serie, resalta las últimas dos semanas y pone el hallazgo en el título.
 
 **Respuesta 3:** escribe las dos diapositivas. Cada una tiene un título que es una oración completa, el gráfico y como máximo cuatro líneas.
 
+Gráficos generados: [técnico](./starter/ejercicio1/grafico_tecnico.png) y [ejecutivo](./starter/ejercicio1/grafico_ejecutivo.png).
+
 **Diapositiva técnica** (para el equipo de datos):
 
-_(título)_
+**El error subió en las tarifas de taxímetro desde el 16 de noviembre**
 
-_(hasta cuatro líneas: qué se midió, cómo, qué se concluye, qué limitación tiene)_
+Se unieron 1 156 predicciones a cobros y se calculó MAE semanal por tipo de tarifa. El MAE global llegó a 4.29 USD frente a 1.17 en prueba. Es un replay de un mes; los datos por sí solos no aíslan causas distintas a las del escenario.
 
 **Diapositiva ejecutiva** (para la gerente de operaciones):
 
-_(título)_
+**Casi la mitad pagó más del 20% sobre lo estimado**
 
-_(hasta cuatro líneas: qué pasó, qué cuesta, qué recomiendan, qué necesitan de ella)_
+El 16-nov el porcentaje alcanzó 47.1%; el cobro medio superó la estimación en USD 4.23. Actualizar el estimador de taxímetro y pedir a Operaciones validar el cambio con los próximos cobros.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Actividad presencial: no hay un voto registrado en esta revisión.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Para gerencia, llevaría primero el impacto, la decisión recomendada y el límite de la evidencia.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad presencial: no se registró una discusión en pareja.
 
 ## Ejercicio 2: el fraude, en dólares
 
@@ -80,15 +82,15 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). El re
 
 **Respuesta 1:** ¿qué oración te dio el paso 4? ¿Qué le falta para que la gerente pueda decidir algo?
 
-_(tu respuesta)_
+«La semana del 2026-11-16, el fraude que no detectamos y las revisiones costaron 2359 dolares, 2.7 veces una semana normal». Falta una acción concreta y cómo verificarla.
 
 **Respuesta 2:** escribe el mensaje ejecutivo completo, en cinco oraciones como máximo: qué pasó, cuánto cuesta, qué recomiendan, qué necesitan y qué riesgo queda.
 
-_(tu mensaje)_
+Los fraudes omitidos y las revisiones costaron USD 2 359 la semana del 16, frente a USD 867 en una semana normal. Si se repite cuatro semanas, son USD 5 968 adicionales. Recomendamos revisar el umbral en una muestra etiquetada y dimensionar la cola de revisión. Pedimos aprobación para probar el cambio con control y criterios de reversión. Sin etiquetas maduras, el beneficio sigue siendo una proyección.
 
 **Respuesta 3:** el costo de 40 dólares por fraude no detectado es una suposición de la Semana 11. ¿Dónde lo dirías, en el mensaje ejecutivo o en el técnico? ¿Qué pasa con tu recomendación si el costo real fuera la mitad?
 
-_(tu respuesta)_
+En el técnico aparece como supuesto explícito; en el ejecutivo aclararía que es una estimación. Con USD 20 por omisión, el exceso mensual sería USD 3 008 bajo las mismas decisiones; volvería a optimizar el umbral.
 
 ## Ejercicio 3: los resultados de tu proyecto, dos veces
 
@@ -106,11 +108,11 @@ Puedes armar las dos diapositivas en lo que prefieras (Google Slides, PowerPoint
 
 **¿Qué número de tu proyecto usaste en la versión ejecutiva que no aparece en la técnica? ¿De dónde salió?**
 
-_(tu respuesta)_
+La [versión ejecutiva](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/resultados_ejecutivo.pdf) presenta 44% menos salidas no anticipadas en la simulación: 1.22 M frente a 2.17 M del perfil. Son acumulados de ventanas solapadas, no bicicletas únicas.
 
 **¿Qué limitación dejaste en las dos versiones, y cómo la dijiste en cada una?**
 
-_(tu respuesta)_
+El ranking de 10 estaciones no mejora. En técnica, recall@10 ≈ 0.58 frente a 0.59; para Operaciones: anticipar más bicis no implica elegir mejor las primeras estaciones.
 
 ## Antes de la próxima sesión
 
@@ -118,4 +120,4 @@ _(tu respuesta)_
 
 Hoy escribiste "qué no hace el modelo" en una diapositiva. Ahora imagina que sí lo hace mal: ¿bajo qué condición apagarías el modelo de tu proyecto, y quién tendría que enterarse?
 
-_(tu respuesta)_
+Si el costo iguala o supera al perfil estacional dos lotes seguidos, avisaría a Operaciones y al equipo de modelo y usaría el respaldo documentado.

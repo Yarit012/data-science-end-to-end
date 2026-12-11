@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la gobernanza de modelos, y qué componentes la forman?**
 
-_(tu respuesta)_
+La gobernanza define quién es responsable de cada modelo, qué validaciones necesita, cómo se controla y documenta su ciclo de vida, y qué hacer si falla.
 
 **El artículo pide un inventario central de modelos. ¿Qué datos tendría que tener ese inventario sobre cada modelo, y para qué los necesita alguien que no lo entrenó?**
 
-_(tu respuesta)_
+Nombre, equipo responsable, uso previsto, datos, versión, métricas, riesgos, aprobaciones y estado. Eso permite auditarlo y saber a quién escalar.
 
 ## Pregunta de apertura
 
 La sesión pasada, tu servicio cargaba `modelo.joblib`. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+Guardaría cada versión con su corrida y registraría su identidad junto a cada predicción. Para volver atrás movería el alias a la versión conocida y recargaría el servicio.
 
 ## Ejercicio 1: la tarifa, con registro
 
@@ -43,37 +43,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** `registrar_modelo.py` dice `Version None`, `versiones.py` no imprime nada y `promover.py` termina con un error. ¿Qué dice el error, y qué te dice sobre lo que hay en el registro?
 
-_(tu respuesta)_
+El registro no encuentra el modelo o el alias porque no se creó una versión; imprimir `None` no registra un artefacto.
 
 **Respuesta 2 (TODO 1):** registra dos versiones, una con 64 neuronas y otra con 8. Antes de correr `versiones.py`, ¿cuántas versiones esperas ver, y qué pasó con la primera cuando registraste la segunda?
 
-_(tu respuesta)_
+Dos versiones: la segunda obtiene un nuevo número; la primera queda accesible con su corrida y artefacto.
 
 **Respuesta 3 (TODO 2 y 3):** pon `produccion` en la versión 2 y levanta el servicio (`uvicorn servicio:app --port 8000`). ¿Qué versión dice `/salud`? Ahora mueve el alias a la versión 1 sin reiniciar uvicorn: ¿qué versión responde el servicio? ¿Y después de reiniciarlo?
 
-_(tu respuesta)_
+Devuelve 2 al arrancar. Mover el alias sin reiniciar deja la 2 cargada. Al reiniciar se resuelve el alias y devuelve 1.
 
 **Respuesta 4 (TODO 4):** las pruebas usan un modelo de prueba y una versión inventada, `"7"`, sin servidor de MLflow. ¿Qué prueba falla antes del `TODO 4`, y qué comprueba que el `/salud` no comprobaba?
 
-_(tu respuesta)_
+La prueba de `/predecir` fallaba por no exponer `version_modelo`. Salud dice qué hay cargado; la prueba comprueba trazabilidad de cada respuesta.
 
 **Lo que respondió el servicio:**
 
-_(anota la tarifa del viaje de Midtown al aeropuerto con la versión 2 y con la versión 1, y qué dijo `version_modelo` en cada caso)_
+Midtown–JFK: v2, USD 69.98 con `version_modelo: 2`; v1, USD 70.07 con `version_modelo: 1`.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Actividad presencial: no hay un voto registrado en esta revisión.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Separaría registrar una versión de promoverla: el alias puede cambiar y el historial se conserva.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad presencial: no se registró una discusión en pareja.
 
 ## Ejercicio 2: el ciclo de vida del modelo de fraude
 
@@ -81,19 +81,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). El eq
 
 **Respuesta 1:** ¿qué versión quedó en producción, y por qué no la última que se registró?
 
-_(tu respuesta)_
+Quedó v2: boosting, recall 0.661 frente a 0.644 de v1 y 0.102 de v3. Registrar la última no da derecho a pasar a producción.
 
 **Respuesta 2:** la regresión logística muy regularizada tiene la mayor precisión de las tres. ¿Por qué la regla la rechazó? ¿Qué tendría que cambiar en la regla si la empresa decide que las falsas alarmas cuestan más que los fraudes no detectados?
 
-_(tu respuesta)_
+V3 tiene precisión 0.667 pero recall 0.102. Si cambian los costos, compararía costo esperado al umbral operativo en vez de usar recall como único filtro.
 
 **Respuesta 3:** abre el modelo `fraude-pagos` en la interfaz de MLflow (puerto 5050, pestaña **Models**). Si dentro de un mes alguien pregunta por qué la versión 3 nunca llegó a producción, ¿dónde está la respuesta?
 
-_(tu respuesta)_
+En los tags `validacion=rechazada`, `comparada_con=2` y las métricas de las corridas vinculadas a ambas versiones.
 
 **Si terminas antes:** vuelve a correr `python ciclo_fraude.py`. ¿Cuántas versiones hay ahora, y cuál está en producción? ¿Es lo que esperabas?
 
-_(tu respuesta)_
+Si se corre dos veces sobre un registro limpio, quedarían seis versiones. Con la misma semilla y datos, ningún candidato de la segunda corrida supera estrictamente el recall de v2.
 
 ## Ejercicio 3: el registro de tu proyecto
 
@@ -119,11 +119,11 @@ Agrega la sección **Versionado y registro**: cómo se llama tu modelo en el reg
 
 **¿Con qué criterio decides que una versión nueva de tu modelo pasa a producción? ¿Quién lo decide en tu proyecto, y dónde queda registrada la decisión?**
 
-_(tu respuesta)_
+En [Ecobici](https://github.com/Dmt-155lbs/proyecto_final/blob/0e9c9362f5b6196426b3b263c4a44153dac10358/docs/despliegue.md), el challenger debe reducir el costo 3:1 en más de 0.049 en el mismo lote etiquetado. Kestra pausa para aprobación humana; MLflow conserva versiones y alias.
 
 **Si tu servicio corre en un contenedor sin acceso al servidor de MLflow, ¿cómo sabe qué versión está sirviendo?**
 
-_(tu respuesta)_
+Si se exporta para operar sin MLflow, la versión debe quedar en un manifiesto junto al artefacto. Ecobici eligió otra arquitectura: recarga el alias desde MLflow y usa un perfil de respaldo si no puede cargar el modelo.
 
 ## Antes de la próxima sesión
 
@@ -131,4 +131,4 @@ _(tu respuesta)_
 
 Tu servicio responde en unos milisegundos, `/salud` dice que todo está bien, y cada tarifa dice qué versión la calculó. ¿Qué le pasa a un modelo que responde rápido pero cada vez peor? ¿Cómo te enterarías?
 
-_(tu respuesta)_
+Un endpoint puede estar sano y dar peores estimaciones. Uniría sus predicciones con cobros reales y vigilaría MAE por período y versión.

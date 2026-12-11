@@ -38,11 +38,10 @@ def puntuar_lote(modelo, pagos, version_modelo):
     # TODO 2: la probabilidad de fraude de cada pago (la columna de la
     # clase 1), sobre los pagos ya preparados.
     pagos_preparados = agregar_features(pagos.copy())
-    columnas_modelo = columnas() if callable(columnas) else columnas
     indice_fraude = list(modelo.classes_).index(1)
 
     probabilidades = modelo.predict_proba(
-        pagos_preparados[columnas_modelo]
+        columnas(pagos_preparados)
     )[:, indice_fraude]
 
     # TODO 3: la tabla de salida, con la probabilidad redondeada a 4 decimales.

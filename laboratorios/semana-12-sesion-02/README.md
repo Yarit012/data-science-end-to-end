@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué pasos separan un modelo entrenado en un notebook de un modelo que otra aplicación puede usar?**
 
-_(tu respuesta)_
+Serializar el pipeline, empaquetar dependencias, definir el contrato de entrada/salida, envolverlo en una API y verificarlo con pruebas.
 
 **¿Para qué usa el artículo un contenedor, si el servicio ya corre en la máquina de quien lo escribió?**
 
-_(tu respuesta)_
+Para instalar las mismas versiones y servir el mismo artefacto en un ambiente reproducible, sin depender de lo instalado en la computadora del autor.
 
 ## Pregunta de apertura
 
 La sesión pasada, la app leía las tarifas de una tabla calculada de noche. Cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Una API online recibe JSON con la fecha y hora, zonas y distancia estimada, valida el esquema, construye features y devuelve la tarifa.
 
 ## Ejercicio 1: la tarifa, como servicio
 
@@ -48,41 +48,41 @@ curl -X POST localhost:8000/predecir -H "Content-Type: application/json" -d '{"f
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `/salud` dice que el modelo está cargado, `/predecir` responde 200 y `pytest` dice `3 passed`. ¿Qué de esa salida debería preocuparte?
 
-_(tu respuesta)_
+Un 200 no prueba que la tarifa sea correcta, y una prueba sin aserciones puede pasar. Hay que verificar el importe esperado y el rechazo de entradas inválidas.
 
 **Respuesta 2 (TODO 1):** con el esquema completo, ¿qué esperas que responda el servicio a un viaje sin `distancia_km`? ¿Y a uno sin `zona_origen`?
 
-_(tu respuesta)_
+Distancia es opcional: si falta, se imputa. La zona de origen es obligatoria: FastAPI devuelve 422.
 
 **Respuesta 3 (TODO 2):** el modelo se entrenó con `hora_sin`, `hora_cos` y `es_hora_pico`, pero la app manda solo la fecha y hora. ¿Qué pasaría si el servicio calculara `es_hora_pico` con otras horas que las del entrenamiento?
 
-_(tu respuesta)_
+Se crea discrepancia entre entrenamiento y servicio. Las columnas tendrían el mismo nombre pero otro significado y la calidad bajaría sin un error de ejecución.
 
 **Respuesta 4 (TODO 3 y 4):** el código 422 del viaje sin zona de origen, ¿lo produce tu código o FastAPI? ¿La petición llega al modelo?
 
-_(tu respuesta)_
+Lo devuelve FastAPI mediante la validación del modelo Pydantic. La solicitud no llega al predictor.
 
 **Respuesta 5 (TODO 5):** construye y corre la imagen con el `CMD` sin resolver (`docker build -t servicio-tarifa .` y `docker run -p 8000:8000 servicio-tarifa`). El log dice que uvicorn está corriendo, pero `curl localhost:8000/salud` falla. ¿Por qué?
 
-_(tu respuesta)_
+Con el bind por defecto a 127.0.0.1, uvicorn escucha solo dentro del contenedor. `--host 0.0.0.0` permite que el puerto publicado alcance el servicio.
 
 **Lo que respondió el servicio:**
 
-_(anota la tarifa del viaje de Midtown al aeropuerto, y la respuesta completa al viaje sin zona de origen)_
+El viaje Midtown–JFK recibe USD 70.39. Sin zona de origen, el esquema devuelve 422 con `detail[0].loc = ["body", "zona_origen"]` y tipo `missing`.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Actividad presencial: no hay un voto registrado en esta revisión.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Probaría el contrato del JSON, la predicción y los errores de validación por separado.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad presencial: no se registró una discusión en pareja.
 
 ## Ejercicio 2: el fraude, en el momento del pago
 
@@ -90,19 +90,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). La se
 
 **Respuesta 1:** levanta el servicio y evalúa dos pagos: uno de madrugada, por app, con tarjeta nueva, dos intentos fallidos y ningún viaje previo; otro de la tarde, con tarjeta conocida y 22 viajes previos. ¿Qué probabilidad y qué decisión recibió cada uno?
 
-_(tu respuesta)_
+Madrugada: 0.9996 y revisar. Tarde: 0.0159 y no revisar. El comprobador valida ambas decisiones con el modelo entrenado.
 
 **Respuesta 2:** el servicio devuelve la decisión (`revisar`) además de la probabilidad. ¿Qué gana la app con eso? ¿Qué tendría que cambiar si la empresa decide mañana que el umbral es 0.20?
 
-_(tu respuesta)_
+La aplicación recibe una decisión uniforme. Cambiar el umbral en el servicio (y sincronizarlo con el lote) evita reimplementar la regla en cada cliente.
 
 **Respuesta 3:** el mismo pago, evaluado por este servicio y por el lote de la sesión pasada, ¿da la misma probabilidad? ¿Qué tiene que ser igual en los dos para que así sea?
 
-_(tu respuesta)_
+Sí si los dos cargan el mismo artefacto, aplican exactamente las mismas features y usan la misma entrada. Decidir con el valor redondeado puede diferir justo en el umbral.
 
 **Si terminas antes:** manda a `/evaluar_pago` un pago con `"monto": "cuarenta"`. ¿Qué responde el servicio, y qué línea de `servicio_fraude.py` produce esa respuesta?
 
-_(tu respuesta)_
+422 con error de conversión a número en `body.monto`. Lo genera el esquema `monto: float`, antes del cuerpo de la ruta.
 
 ## Ejercicio 3: el servicio de tu proyecto
 
@@ -126,11 +126,11 @@ En `proyecto/README.md`, agrega la sección **Cómo correr el servicio**: cómo 
 
 **¿Qué datos recibe tu servicio, y cuáles de tus features calcula él mismo? ¿Cómo sabes que las calcula igual que en el entrenamiento?**
 
-_(tu respuesta)_
+El contrato de Ecobici sería la fila al cierre de la franja: estación, calendario y flujo/rezagos. El pipeline entrenado calcula features cíclicas y perfil con sus mismos transformadores. [Evidencia y alcance del proyecto](../../psets/proyecto/README.md).
 
 **Pega una petición a tu servicio corriendo en el contenedor, y su respuesta:**
 
-_(tu respuesta)_
+En el ejemplo publicado por el equipo, POST /predecir para estación 001 (18-nov, 08:00) devolvió 200, 24.0489 salidas previstas, 22 bicis a reponer y versión 4. [Evidencia y alcance del proyecto](../../psets/proyecto/README.md).
 
 ## Antes de la próxima sesión
 
@@ -138,4 +138,4 @@ _(tu respuesta)_
 
 Tu servicio carga `modelo.joblib`, el archivo que exportaste hoy. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+Registraría el número o hash de versión en cada respuesta y conservaría el artefacto. Para revertir, apuntaría el alias a la versión anterior y reiniciaría o redeplegaría.

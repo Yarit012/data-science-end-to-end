@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue un sistema de predicción batch de uno online? Da un ejemplo de cada uno.**
 
-_(tu respuesta)_
+Batch calcula grupos para consultarlos luego, como tarifas de reservas del día siguiente. Online calcula cuando llega la entrada, como puntuar un pago en la caja.
 
 **¿Qué limitación tiene el sistema batch que el online resuelve, y qué cuesta resolverla?**
 
-_(tu respuesta)_
+Batch no conoce entradas nuevas hasta la próxima ejecución. Online las atiende al instante, a cambio de un servicio disponible, baja latencia y controles de fallos.
 
 ## Pregunta de apertura
 
 La app de taxis usa dos modelos: uno estima la tarifa antes de pedir el viaje, otro decide si un pago es fraude. ¿Alguno de los dos se podría calcular una vez por noche para todos los casos posibles? ¿Cuál tiene que responder en el momento, y en cuánto tiempo?
 
-_(tu respuesta)_
+Las reservas sí pueden ir por lote; las combinaciones de viajes nuevos y pagos con contexto variable no. El fraude se evalúa dentro del flujo del cobro, con presupuesto de milisegundos.
 
 ## Ejercicio 1: la tarifa de los viajes programados, por lotes
 
@@ -50,37 +50,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `predecir_lote.py` escribe una tabla con una sola columna, y `pytest` dice `1 failed, 2 passed`. ¿Cómo pueden pasar dos pruebas si el script no estima ninguna tarifa?
 
-_(tu respuesta)_
+Dos funciones de prueba no tenían aserciones y por eso pasaban sin verificar nada.
 
 **Respuesta 2 (TODO 1 y 2):** 4 de los 60 viajes no tienen pasajeros y 2 no tienen método de pago. ¿Esperas que el script falle en esos viajes, que los salte, o que les estime una tarifa? ¿Por qué?
 
-_(tu respuesta)_
+Les estima tarifa: el pipeline usa mediana para pasajeros y moda para método de pago, aprendidas en entrenamiento.
 
 **Respuesta 3 (TODO 3):** todas las filas de la tabla llevan la misma `version_modelo`. ¿Para qué guardarla en cada fila?
 
-_(tu respuesta)_
+Permite hallar el artefacto exacto que puntuó una fila si se mezclan lotes, se actualiza el modelo o se investiga un reclamo.
 
 **Respuesta 4 (TODO 4 y 5):** antes de escribir las dos pruebas, ¿qué cambio en `predecir_lote.py` haría fallar la del `TODO 4`? ¿Y la del `TODO 5`?
 
-_(tu respuesta)_
+Eliminar o reordenar ids rompe la primera; dejar una tarifa nula u omitir la versión rompe la segunda.
 
 **Lo que mostró el lote:**
 
-_(anota la versión del modelo, la tarifa más baja, la más alta, y qué tarifa recibieron los viajes sin pasajeros)_
+Se leyeron 60 viajes reservados y se escribieron 60 filas con tarifa y versión. Ejemplo: id 90001, USD 27.42.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Actividad presencial: no hay un voto registrado en esta revisión.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+El tiempo de decisión y la disponibilidad de las entradas determinan la arquitectura de inferencia.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad presencial: no se registró una discusión en pareja.
 
 ## Ejercicio 2: la cola de revisión de fraude
 
@@ -88,19 +88,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). Cada 
 
 **Respuesta 1:** ¿cuántos pagos quedaron en la cola de revisión? ¿Cuántos fraudes esperarías encontrar en los 300 pagos, si la proporción es la de la Semana 11?
 
-_(tu respuesta)_
+26 pagos enviados a revisión. Con 295 fraudes en 6 000 pagos, se esperan unos 15 en 300 si la prevalencia no cambió; esos 26 incluyen posibles falsos positivos.
 
 **Respuesta 2:** este modelo corre por lotes, una vez al día. ¿Qué pierde la empresa por no evaluar cada pago en el momento en que ocurre? ¿Qué tendría que pasar con la revisión para que eso importe?
 
-_(tu respuesta)_
+Se pierde la opción de frenar el cargo de inmediato. Si el equipo solo revisa al día siguiente y la autorización no puede detenerse, una respuesta online por sí sola no adelanta la intervención.
 
 **Respuesta 3:** la prueba de la cola de revisión arma su propia tabla de cuatro pagos con probabilidades escritas a mano, en vez de usar el modelo. ¿Qué gana la prueba con eso?
 
-_(tu respuesta)_
+Aísla la regla del umbral y el orden. Los casos 0.10 y 0.05 prueban el límite sin depender de reentrenar.
 
 **Si terminas antes:** sube `UMBRAL` a 0.50 y vuelve a correr `puntuar_pagos.py`. ¿Cuántos pagos quedan en la cola? ¿Siguen pasando todas las pruebas? ¿Por qué?
 
-_(tu respuesta)_
+13 pagos al aplicar 0.50 al lote. Las pruebas de la función siguen pasando porque llaman con sus propios umbrales y verifican el contrato.
 
 ## Ejercicio 3: el despliegue y las pruebas de tu proyecto
 
@@ -131,15 +131,15 @@ El archivo [`.github/workflows/pruebas.yml`](../../.github/workflows/pruebas.yml
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
-_(tu respuesta)_
+El proyecto del equipo tiene una [corrida de CI exitosa](https://github.com/Dmt-155lbs/proyecto_final/actions/runs/48846290645) con pruebas de pipeline, contrato y contenedor. [Evidencia y alcance del proyecto](../../psets/proyecto/README.md).
 
 **¿Qué patrón elegiste para tu proyecto, y qué número de latencia lo decide?**
 
-_(tu respuesta)_
+Microlotes cada 15 min: el operador necesita el ranking de las 682 estaciones antes del siguiente corte. El equipo midió 132 ms para puntuar la red completa.
 
 **Rompe a propósito una de tus pruebas (cambia un valor esperado), haz push y mira qué pasa en GitHub. Después arréglala. ¿Qué te dijo GitHub, y dónde lo viste?**
 
-_(tu respuesta)_
+El workflow ejecuta pytest y un fallo debe aparecer en Checks con su aserción. No se publicó un commit que rompa pruebas a propósito.
 
 ## Antes de la próxima sesión
 
@@ -147,4 +147,4 @@ _(tu respuesta)_
 
 Hoy la app lee las tarifas de una tabla calculada de noche. Pero cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Una API de inferencia que reciba origen, destino, hora y datos disponibles de la solicitud, valide y ejecute el pipeline del modelo.
